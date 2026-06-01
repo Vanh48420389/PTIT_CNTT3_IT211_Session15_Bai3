@@ -1,0 +1,6 @@
+Nguyên nhân gốc rễ
+Khi bạn truy cập /products mà hệ thống vẫn trả về danh sách sản phẩm mà không đòi hỏi bất kỳ bước đăng nhập nào, nguyên nhân là do vòng đời xử lý Request của Spring Web mặc định khi thiếu vắng tầng bảo mật:
+
+Luồng đi thẳng của Request: Trong một ứng dụng Spring Boot thuần Web (chỉ có spring-boot-starter-web), khi một request HTTP gửi đến ứng dụng (ví dụ thông qua Embedded Tomcat Server), nó sẽ được chuyển thẳng tới DispatcherServlet (Trung tâm điều phối của Spring MVC). Tại đây, HandlerMapping sẽ tìm kiếm Controller có @GetMapping("/products") tương ứng và thực thi hàm getAllProducts() ngay lập tức để trả về dữ liệu.
+
+Không có "Người gác cổng" (Servlet Filter Chain): Spring Security hoạt động dựa trên cơ chế một chuỗi các bộ lọc (Security Filter Chain) nằm chặn trước DispatcherServlet. Do dự án hiện tại của bạn chưa khai báo dependency spring-boot-starter-security, hệ thống hoàn toàn không tồn tại chuỗi bộ lọc này. Không có ai chặn request lại để kiểm tra trạng thái đăng nhập, dẫn đến mọi URL đều ở trạng thái công khai (public).
